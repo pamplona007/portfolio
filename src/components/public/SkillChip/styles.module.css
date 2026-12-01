@@ -3,39 +3,53 @@
   align-items: center;
   gap: 6px;
   padding: var(--space-1) var(--space-3);
+  border: 1px solid;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 500;
-  border-radius: var(--radius-full);
-  border: 1px solid;
-  transition: all var(--transition-fast);
-  font-family: var(--font-mono);
+  transition:
+    border-color var(--transition-fast),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .frontend {
-  background: rgba(184, 92, 56, 0.06);
-  border-color: rgba(184, 92, 56, 0.2);
-  color: var(--color-primary-dim);
+  background: var(--color-primary-wash);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
 }
 
 .backend {
-  background: rgba(122, 140, 122, 0.08);
-  border-color: rgba(122, 140, 122, 0.25);
+  background: var(--color-secondary-wash);
+  border-color: var(--color-secondary-border);
   color: var(--color-secondary);
 }
 
 .devops {
-  background: rgba(139, 115, 85, 0.08);
-  border-color: rgba(139, 115, 85, 0.2);
+  background: var(--color-tertiary-wash);
+  border-color: var(--color-tertiary-border);
   color: var(--color-tertiary);
 }
 
 .tools {
-  background: rgba(184, 92, 56, 0.05);
-  border-color: rgba(184, 92, 56, 0.15);
-  color: var(--color-primary-dim);
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
 }
 
-.chip:hover {
-  transform: translateY(-1px);
-  filter: brightness(0.95);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    border-color: currentColor;
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+
+  .chip:hover {
+    transform: none;
+  }
 }

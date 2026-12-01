@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
 }
 
@@ -13,4 +14,67 @@
   padding: 0 var(--space-6);
   position: relative;
   z-index: 1;
+  outline: none;
+}
+
+.route {
+  animation: routeIn 260ms var(--ease-out) both;
+}
+
+@keyframes routeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fallback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-30) 0;
+}
+
+.fallbackLine,
+.fallbackTitle,
+.fallbackText {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-container-low);
+  animation: fallbackPulse 1.4s ease-in-out infinite;
+}
+
+.fallbackLine {
+  width: 72px;
+  height: 10px;
+}
+
+.fallbackTitle {
+  width: min(460px, 80%);
+  height: 48px;
+}
+
+.fallbackText {
+  width: min(680px, 100%);
+  height: 16px;
+}
+
+@keyframes fallbackPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route {
+    animation: none;
+  }
+
+  .fallbackLine,
+  .fallbackTitle,
+  .fallbackText {
+    animation: none;
+  }
 }

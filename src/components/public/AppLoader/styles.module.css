@@ -1,43 +1,38 @@
-/* ─── Loader Wrapper ─── */
 .loaderWrapper {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  pointer-events: none;
   opacity: 1;
-  transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 500ms var(--ease-out);
 }
 
 .loaderExiting {
   opacity: 0;
-}
-
-.loaderHidden {
-  display: none;
+  pointer-events: none;
 }
 
 .pageWrapper {
   opacity: 0;
-  transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1) 100ms;
+  visibility: hidden;
+  transition:
+    opacity 500ms var(--ease-out),
+    visibility 0s linear 500ms;
 }
 
 .pageVisible {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 500ms var(--ease-out);
 }
 
 .screen {
   position: absolute;
   inset: 0;
-  background: var(--color-bg);
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: screenFadeIn 600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes screenFadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  background: var(--color-bg);
+  animation: screenFadeIn 500ms var(--ease-out) both;
 }
 
 .orbContainer {
@@ -51,45 +46,34 @@
   border-radius: 50%;
   filter: blur(80px);
   opacity: 0;
-  animation: orbReveal 2s ease-out forwards;
+  animation: orbReveal 1.6s var(--ease-out) forwards;
 }
 
 .orb1 {
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(184, 92, 56, 0.12) 0%, transparent 70%);
   top: -15%;
   right: -10%;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle, var(--color-primary-wash) 0%, transparent 70%);
   animation-delay: 200ms;
 }
 
 .orb2 {
-  width: 320px;
-  height: 320px;
-  background: radial-gradient(circle, rgba(122, 140, 122, 0.1) 0%, transparent 70%);
   bottom: -5%;
   left: -8%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, var(--color-secondary-wash) 0%, transparent 70%);
   animation-delay: 400ms;
 }
 
 .orb3 {
-  width: 240px;
-  height: 240px;
-  background: radial-gradient(circle, rgba(184, 92, 56, 0.08) 0%, transparent 70%);
   top: 40%;
   left: 30%;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, var(--color-primary-wash) 0%, transparent 70%);
   animation-delay: 600ms;
-}
-
-@keyframes orbReveal {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .grain {
@@ -108,18 +92,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-5);
-  animation: contentFadeIn 600ms ease-out 150ms both;
-}
-
-@keyframes contentFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: contentFadeIn 500ms var(--ease-out) 100ms both;
 }
 
 .mark {
@@ -132,83 +105,55 @@
   font-family: var(--font-display);
   font-size: 2.5rem;
   font-weight: 600;
-  color: var(--color-text-primary);
-  letter-spacing: -0.02em;
   line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
   opacity: 0;
   transform: translateY(8px) rotateX(20deg);
-  animation: charReveal 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-@keyframes charReveal {
-  to {
-    opacity: 1;
-    transform: translateY(0) rotateX(0deg);
-  }
+  animation: charReveal 500ms var(--ease-out) forwards;
 }
 
 .name {
   font-family: var(--font-mono);
   font-size: 0.625rem;
   font-weight: 500;
-  text-transform: uppercase;
   letter-spacing: 0.3em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
   opacity: 0;
-  animation: nameFade 400ms ease-out 350ms forwards;
-}
-
-@keyframes nameFade {
-  to {
-    opacity: 1;
-  }
+  animation: nameFade 400ms var(--ease-out) 300ms forwards;
 }
 
 .progressTrack {
+  position: relative;
   width: 120px;
   height: 1px;
-  background: var(--color-border);
-  border-radius: 1px;
   overflow: hidden;
-  position: relative;
+  border-radius: 1px;
+  background: var(--color-border);
 }
 
 .progressBar {
   position: absolute;
   inset: 0;
-  background: var(--color-primary);
   border-radius: 1px;
+  background: var(--color-primary);
   transform-origin: left center;
   animation: progressPulse 1.4s ease-in-out infinite;
 }
 
-@keyframes progressPulse {
-  0% {
-    transform: translateX(-100%) scaleX(0.3);
-    opacity: 0.6;
-  }
-  50% {
-    transform: translateX(50%) scaleX(0.5);
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(200%) scaleX(0.3);
-    opacity: 0.6;
-  }
-}
-
 .progressText {
-  font-family: var(--font-mono);
-  font-size: 0.5625rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: var(--color-text-muted);
-  height: 14px;
   display: flex;
   align-items: center;
   gap: 5px;
+  height: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
   opacity: 0;
-  animation: nameFade 400ms ease-out 500ms forwards;
+  animation: nameFade 400ms var(--ease-out) 500ms forwards;
 }
 
 .dot {
@@ -225,18 +170,13 @@
   animation: textBlink 1.4s ease-in-out infinite;
 }
 
-@keyframes textBlink {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
 .cornerTL,
 .cornerBR {
   position: absolute;
   width: 32px;
   height: 32px;
   opacity: 0;
-  animation: cornerReveal 600ms ease-out 550ms forwards;
+  animation: cornerReveal 500ms var(--ease-out) 450ms forwards;
 }
 
 .cornerTL {
@@ -247,10 +187,68 @@
 }
 
 .cornerBR {
-  bottom: var(--space-8);
   right: var(--space-8);
-  border-bottom: 1px solid var(--color-outline);
+  bottom: var(--space-8);
   border-right: 1px solid var(--color-outline);
+  border-bottom: 1px solid var(--color-outline);
+}
+
+@keyframes screenFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes orbReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes contentFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes charReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+@keyframes nameFade {
+  to { opacity: 1; }
+}
+
+@keyframes progressPulse {
+  0% {
+    opacity: 0.6;
+    transform: translateX(-100%) scaleX(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(50%) scaleX(0.5);
+  }
+  100% {
+    opacity: 0.6;
+    transform: translateX(200%) scaleX(0.3);
+  }
+}
+
+@keyframes textBlink {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 
 @keyframes cornerReveal {
@@ -261,5 +259,49 @@
   to {
     opacity: 0.5;
     transform: scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .orb1 {
+    width: 300px;
+    height: 300px;
+  }
+
+  .orb2 {
+    width: 240px;
+    height: 240px;
+  }
+
+  .orb3 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaderWrapper,
+  .pageWrapper,
+  .pageVisible {
+    transition: none;
+  }
+
+  .screen,
+  .orb,
+  .content,
+  .markChar,
+  .name,
+  .progressText,
+  .loadingLabel,
+  .cornerTL,
+  .cornerBR {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .progressBar {
+    opacity: 0.8;
+    animation: none;
+    transform: none;
   }
 }
