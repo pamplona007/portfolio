@@ -4,17 +4,11 @@ interface CardProps {
   children: React.ReactNode;
   className?: string;
   hover?: boolean;
-  onClick?: () => void;
 }
 
-export function Card({ children, className, hover = true, onClick }: CardProps) {
+export function Card({ children, className, hover = true }: CardProps) {
   return (
-    <div
-      className={`${styles.card} ${hover ? styles.hoverable : ''} ${className ?? ''}`}
-      onClick={onClick}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-    >
+    <div className={`${styles.card} ${hover ? styles.hoverable : ''} ${className ?? ''}`}>
       {children}
     </div>
   );

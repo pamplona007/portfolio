@@ -1,25 +1,19 @@
 import { useState } from 'react';
+import { buildContactMailto, type ContactMessage } from '@/utils/contact';
 
-interface ContactInput {
-  name: string;
-  email: string;
-  message: string;
-}
-
-export function useContact() {
+export function useContact(recipient: string) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submitContact(_data: ContactInput) {
+  async function submitContact(data: ContactMessage) {
     setLoading(true);
     setError(null);
     try {
-      // Simulate network delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      // No-op: contact form submissions are no longer stored
+      if (!recipient) throw new Error('Missing contact recipient');
+      window.location.href = buildContactMailto(data, recipient);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to send message';
-      setError(msg);
+      const message = err instanceof Error ? err.message : 'Failed to open email';
+      setError(message);
       throw err;
     } finally {
       setLoading(false);

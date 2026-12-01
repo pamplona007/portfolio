@@ -5,25 +5,62 @@
     "projects": "Projetos",
     "contact": "Contato"
   },
+  "a11y": {
+    "skip": "Pular para o conteúdo",
+    "mainNav": "Navegação principal",
+    "language": "Idioma",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "loading": "Carregando",
+    "backToTop": "Voltar ao topo",
+    "opensInNewTab": "abre em uma nova aba",
+    "menu": "Menu de navegação"
+  },
+  "meta": {
+    "home": "Desenvolvedor Full Stack Sênior",
+    "about": "Sobre",
+    "projects": "Projetos",
+    "contact": "Contato"
+  },
   "home": {
     "viewProjects": "Ver Projetos",
     "getInTouch": "Entre em Contato",
     "yearsExp": "Anos de Experiência",
     "projectsDelivered": "Projetos Entregues",
-    "yearsAtElse": "Anos na Else"
+    "yearsAtElse": "Anos na Else",
+    "scroll": "Rolar",
+    "scrollAria": "Rolar para os projetos em destaque",
+    "featuredTitle": "Trabalhos em Destaque",
+    "viewAll": "Ver todos os projetos",
+    "toolkitTitle": "Ferramentas do dia a dia",
+    "toolkitNote": "Ferramentas e tecnologias com que trabalho",
+    "ctaTitle": "Vamos construir algo duradouro.",
+    "ctaText": "Tem um projeto em mente ou quer conversar sobre uma ideia? Comece com uma mensagem.",
+    "ctaButton": "Começar uma conversa"
   },
   "about": {
     "skills": "Habilidades",
     "experience": "Experiência",
     "education": "Educação",
     "present": "Atual",
-    "aboutMe": "Sobre Mim"
+    "aboutMe": "Sobre Mim",
+    "skillsFrontend": "Frontend",
+    "skillsBackend": "Backend",
+    "skillsDevops": "DevOps",
+    "skillsTools": "Ferramentas"
   },
   "projects": {
     "title": "Meus Projetos",
     "subtitle": "Uma seleção de coisas que construí — de projetos pessoais a sistemas em produção.",
     "all": "Todos",
-    "noResults": "Nenhum projeto corresponde ao filtro selecionado."
+    "noResults": "Nenhum projeto corresponde ao filtro selecionado.",
+    "filterLabel": "Filtrar projetos por tecnologia",
+    "listLabel": "Lista de projetos",
+    "repo": "Repositório",
+    "live": "Site",
+    "count_one": "{{count}} projeto",
+    "count_other": "{{count}} projetos",
+    "clearFilter": "Limpar filtro"
   },
   "contact": {
     "title": "Entre em Contato",
@@ -35,13 +72,19 @@
     "emailPlaceholder": "voce@exemplo.com",
     "messagePlaceholder": "Conte-me sobre seu projeto...",
     "send": "Enviar Mensagem",
-    "successTitle": "Mensagem enviada!",
-    "successText": "Obrigado pelo contato. Vou responder assim que possível.",
+    "successTitle": "Sua mensagem está pronta",
+    "successText": "Seu app de e-mail deve ter aberto com a mensagem preenchida. Envie por lá para entregar. Se nada abriu, me escreva diretamente.",
     "sendAnother": "Enviar outra mensagem",
     "infoTitle": "Outras formas de me encontrar",
-    "infoText": "Prefere uma abordagem mais direta? Me encontre no GitHub, LinkedIn ou envie um e-mail."
+    "infoText": "Prefere uma abordagem mais direta? Me encontre no GitHub, LinkedIn ou envie um e-mail.",
+    "errorGeneric": "Algo deu errado. Tente novamente.",
+    "errors": {
+      "name": "O nome precisa ter pelo menos 2 caracteres",
+      "email": "Informe um e-mail válido",
+      "message": "A mensagem precisa ter pelo menos 10 caracteres"
+    }
   },
   "footer": {
-    "rights": "Todos os direitos reservados."
+    "navLabel": "Navegação do rodapé"
   }
 }
