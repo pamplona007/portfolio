@@ -16,6 +16,7 @@ export interface Profile {
   title: LocalizedString;
   tagline: LocalizedString | null;
   bio: LocalizedString | null;
+  location: LocalizedString | null;
   socialGithub: string | null;
   socialLinkedin: string | null;
   socialEmail: string | null;

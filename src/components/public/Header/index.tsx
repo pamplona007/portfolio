@@ -1,16 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Menu, X, Github, Linkedin, Mail } from 'lucide-react';
 import { useProfile } from '@/hooks/useProfile';
+import { LanguageToggle } from '../LanguageToggle';
 import styles from './styles.module.css';
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
-  const { i18n, t } = useTranslation();
-  const currentLang = i18n.language;
+  const { t } = useTranslation();
   const { profile } = useProfile();
 
   const github = profile?.socialGithub ?? 'https://github.com/pamplona007';
@@ -24,12 +26,9 @@ export function Header() {
     { href: '/contact', label: t('nav.contact') },
   ];
 
-  const toggleLang = () => {
-    i18n.changeLanguage(currentLang === 'en' ? 'pt' : 'en');
-  };
-
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -38,64 +37,106 @@ export function Header() {
     setMobileOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 641px)');
+    const onChange = () => {
+      if (media.matches) setMobileOpen(false);
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    mobileNavRef.current?.querySelector<HTMLElement>('a, button')?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
   return (
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={styles.inner}>
-        <Link to="/" className={styles.logo}>
-          <span className="gradient-text">LP</span>
+        <Link to="/" className={styles.logo} aria-label="Lucas Pamplona">
+          LP
         </Link>
 
-        <nav className={styles.nav}>
+        <nav className={styles.nav} aria-label={t('a11y.mainNav')}>
           {navLinks.map((link) => (
             <Link
               key={link.href}
               to={link.href}
-              className={`${styles.navLink} ${location.pathname === link.href ? styles.active : ''}`}
+              aria-current={location.pathname === link.href ? 'page' : undefined}
+              className={styles.navLink}
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className={styles.social}>
-          <button onClick={toggleLang} className={styles.langToggle} aria-label="Toggle language">
-            {currentLang === 'en' ? '🇧🇷 PT' : '🇬🇧 EN'}
+        <div className={styles.actions}>
+          <LanguageToggle />
+          <div className={styles.social}>
+            <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={styles.socialLink}>
+              <Github size={18} aria-hidden="true" />
+            </a>
+            <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={styles.socialLink}>
+              <Linkedin size={18} aria-hidden="true" />
+            </a>
+            <a href={`mailto:${email}`} aria-label="Email" className={styles.socialLink}>
+              <Mail size={18} aria-hidden="true" />
+            </a>
+          </div>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className={styles.menuButton}
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-label={mobileOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+          >
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
-          <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={styles.socialLink}>
-            <Github size={18} />
-          </a>
-          <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={styles.socialLink}>
-            <Linkedin size={18} />
-          </a>
-          <a href={`mailto:${email}`} aria-label="Email" className={styles.socialLink}>
-            <Mail size={18} />
-          </a>
         </div>
-
-        <button
-          className={styles.menuButton}
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
       </div>
 
       {mobileOpen && (
-        <div className={styles.mobileNav}>
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              to={link.href}
-              className={`${styles.mobileNavLink} ${location.pathname === link.href ? styles.active : ''}`}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div ref={mobileNavRef} id="mobile-navigation" className={styles.mobileNav}>
+          <nav aria-label={t('a11y.mainNav')}>
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                to={link.href}
+                aria-current={location.pathname === link.href ? 'page' : undefined}
+                className={styles.mobileNavLink}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
           <div className={styles.mobileSocial}>
-            <a href={github} target="_blank" rel="noopener noreferrer" className={styles.socialLink}><Github size={20} /></a>
-            <a href={linkedin} target="_blank" rel="noopener noreferrer" className={styles.socialLink}><Linkedin size={20} /></a>
-            <a href={`mailto:${email}`} className={styles.socialLink}><Mail size={20} /></a>
+            <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={styles.socialLink}>
+              <Github size={20} aria-hidden="true" />
+            </a>
+            <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={styles.socialLink}>
+              <Linkedin size={20} aria-hidden="true" />
+            </a>
+            <a href={`mailto:${email}`} aria-label="Email" className={styles.socialLink}>
+              <Mail size={20} aria-hidden="true" />
+            </a>
           </div>
         </div>
       )}

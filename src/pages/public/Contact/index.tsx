@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -7,38 +7,17 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/public/Button';
 import { useContact } from '@/hooks/useContact';
 import { useProfile } from '@/hooks/useProfile';
+import { useReveal } from '@/hooks/useReveal';
 import { trackPageView } from '@/services/analytics';
 import styles from './styles.module.css';
 
-function useScrollReveal() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const setRef = useCallback((el: HTMLDivElement | null) => {
-    if (el && !ref.current) {
-      ref.current = el;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) { el.classList.add('visible'); obs.disconnect(); } },
-        { threshold: 0.1 }
-      );
-      obs.observe(el);
-    }
-  }, []);
-  return setRef;
-}
-
-const contactSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid email'),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
-});
-
-type ContactForm = z.infer<typeof contactSchema>;
-
 export default function Contact() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const formRef = useScrollReveal();
-  const infoRef = useScrollReveal();
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const formSection = useReveal<HTMLDivElement>();
+  const infoSection = useReveal<HTMLDivElement>();
   const { submitContact, loading } = useContact();
   const { profile } = useProfile();
 
@@ -46,10 +25,19 @@ export default function Contact() {
   const linkedin = profile?.socialLinkedin ?? 'https://linkedin.com/in/lucaspamplona';
   const email = profile?.socialEmail ?? 'pamplona.developer@gmail.com';
 
+  const contactSchema = useMemo(() => z.object({
+    name: z.string().trim().min(2, t('contact.errors.name')),
+    email: z.string().trim().email(t('contact.errors.email')),
+    message: z.string().trim().min(10, t('contact.errors.message')),
+  }), [t]);
+
+  type ContactForm = z.infer<typeof contactSchema>;
+
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    trigger,
+    formState: { errors, isSubmitted },
     reset,
   } = useForm<ContactForm>({
     resolver: zodResolver(contactSchema),
@@ -59,6 +47,18 @@ export default function Contact() {
     trackPageView('/contact');
   }, []);
 
+  useEffect(() => {
+    if (isSubmitted) {
+      void trigger();
+    }
+  }, [i18n.language, isSubmitted, trigger]);
+
+  useEffect(() => {
+    if (submitted) {
+      successRef.current?.focus();
+    }
+  }, [submitted]);
+
   const onSubmit = async (data: ContactForm) => {
     try {
       setServerError(null);
@@ -66,7 +66,7 @@ export default function Contact() {
       setSubmitted(true);
       reset();
     } catch {
-      setServerError('Something went wrong. Please try again.');
+      setServerError(t('contact.errorGeneric'));
     }
   };
 
@@ -74,14 +74,12 @@ export default function Contact() {
     return (
       <div className={styles.page}>
         <div className={styles.container}>
-          <div className={styles.success}>
+          <div className={styles.success} role="status">
             <div className={styles.successIcon}>
-              <CheckCircle size={40} />
+              <CheckCircle size={40} aria-hidden="true" />
             </div>
-            <h2 className={styles.successTitle}>{t('contact.successTitle')}</h2>
-            <p className={styles.successText}>
-              {t('contact.successText')}
-            </p>
+            <h1 ref={successRef} tabIndex={-1} className={styles.successTitle}>{t('contact.successTitle')}</h1>
+            <p className={styles.successText}>{t('contact.successText')}</p>
             <Button variant="ghost" onClick={() => setSubmitted(false)}>
               {t('contact.sendAnother')}
             </Button>
@@ -95,27 +93,33 @@ export default function Contact() {
     <div className={styles.page}>
       <div className={styles.container}>
         <div className={styles.grid}>
-          {/* Form */}
-          <div ref={formRef} className={`${styles.formSection} reveal`}>
-            <h1 className={styles.heading}>
-              {t('contact.title')}
-            </h1>
-            <p className={styles.subheading}>
-              {t('contact.subtitle')}
-            </p>
+          <div ref={formSection.ref} className={`${styles.formSection} reveal ${formSection.revealed ? 'is-visible' : ''}`}>
+            <h1 id="contact-title" className={styles.heading}>{t('contact.title')}</h1>
+            <p className={styles.subheading}>{t('contact.subtitle')}</p>
 
-            <form onSubmit={handleSubmit(onSubmit)} className={styles.form} noValidate>
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className={styles.form}
+              aria-labelledby="contact-title"
+              noValidate
+            >
               <div className={styles.field}>
                 <label htmlFor="name" className={styles.label}>{t('contact.name')}</label>
                 <input
                   id="name"
                   type="text"
                   autoComplete="name"
+                  required
+                  aria-required="true"
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
                   className={`${styles.input} ${errors.name ? styles.inputError : ''}`}
                   placeholder={t('contact.namePlaceholder')}
                   {...register('name')}
                 />
-                {errors.name && <span className={styles.error}>{errors.name.message}</span>}
+                {errors.name && (
+                  <span id="name-error" className={styles.error} role="alert">{errors.name.message}</span>
+                )}
               </div>
 
               <div className={styles.field}>
@@ -124,11 +128,17 @@ export default function Contact() {
                   id="email"
                   type="email"
                   autoComplete="email"
+                  required
+                  aria-required="true"
+                  aria-invalid={errors.email ? true : undefined}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
                   className={`${styles.input} ${errors.email ? styles.inputError : ''}`}
                   placeholder={t('contact.emailPlaceholder')}
                   {...register('email')}
                 />
-                {errors.email && <span className={styles.error}>{errors.email.message}</span>}
+                {errors.email && (
+                  <span id="email-error" className={styles.error} role="alert">{errors.email.message}</span>
+                )}
               </div>
 
               <div className={styles.field}>
@@ -136,43 +146,46 @@ export default function Contact() {
                 <textarea
                   id="message"
                   rows={6}
+                  required
+                  aria-required="true"
+                  aria-invalid={errors.message ? true : undefined}
+                  aria-describedby={errors.message ? 'message-error' : undefined}
                   className={`${styles.textarea} ${errors.message ? styles.inputError : ''}`}
                   placeholder={t('contact.messagePlaceholder')}
                   {...register('message')}
                 />
-                {errors.message && <span className={styles.error}>{errors.message.message}</span>}
+                {errors.message && (
+                  <span id="message-error" className={styles.error} role="alert">{errors.message.message}</span>
+                )}
               </div>
 
-              {serverError && <div className={styles.serverError}>{serverError}</div>}
+              {serverError && <div className={styles.serverError} role="alert">{serverError}</div>}
 
-              <Button type="submit" variant="primary" size="lg" loading={loading}>
-                <Send size={16} />
+              <Button type="submit" variant="primary" size="lg" loading={loading} className={styles.submit}>
+                <Send size={16} aria-hidden="true" />
                 {t('contact.send')}
               </Button>
             </form>
           </div>
 
-          {/* Info Panel */}
-          <div ref={infoRef} className={`${styles.infoPanel} reveal`} style={{ animationDelay: '150ms' }}>
-            <h3 className={styles.infoTitle}>{t('contact.infoTitle')}</h3>
-            <p className={styles.infoText}>
-              {t('contact.infoText')}
-            </p>
+          <aside ref={infoSection.ref} className={`${styles.infoPanel} reveal ${infoSection.revealed ? 'is-visible' : ''}`}>
+            <h2 className={styles.infoTitle}>{t('contact.infoTitle')}</h2>
+            <p className={styles.infoText}>{t('contact.infoText')}</p>
             <div className={styles.infoLinks}>
               <a href={github} target="_blank" rel="noopener noreferrer" className={styles.infoLink}>
-                <Github size={20} />
+                <Github size={20} aria-hidden="true" />
                 <span>GitHub</span>
               </a>
               <a href={linkedin} target="_blank" rel="noopener noreferrer" className={styles.infoLink}>
-                <Linkedin size={20} />
+                <Linkedin size={20} aria-hidden="true" />
                 <span>LinkedIn</span>
               </a>
               <a href={`mailto:${email}`} className={styles.infoLink}>
-                <Mail size={20} />
+                <Mail size={20} aria-hidden="true" />
                 <span>{email}</span>
               </a>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
