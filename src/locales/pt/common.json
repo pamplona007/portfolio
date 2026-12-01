@@ -5,25 +5,59 @@
     "projects": "Projetos",
     "contact": "Contato"
   },
+  "a11y": {
+    "skipToContent": "Pular para o conteúdo",
+    "loading": "Carregando…",
+    "primaryNav": "Navegação principal",
+    "switchLanguage": "Mudar idioma",
+    "languageChanged": "Idioma: Português",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
+  },
+  "skills": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "devops": "DevOps",
+    "tools": "Ferramentas"
+  },
   "home": {
     "viewProjects": "Ver Projetos",
     "getInTouch": "Entre em Contato",
     "yearsExp": "Anos de Experiência",
     "projectsDelivered": "Projetos Entregues",
-    "yearsAtElse": "Anos na Else"
+    "yearsAtElse": "Anos na Else",
+    "workLabel": "Trabalhos selecionados",
+    "workTitle": "Índice de trabalhos",
+    "allProjects": "Todos os projetos",
+    "capabilitiesLabel": "Atuação",
+    "capabilities": "Competências",
+    "contactLabel": "Contato",
+    "selected": "Projeto selecionado",
+    "switcherLabel": "Escolha um projeto",
+    "viewWork": "Ver os trabalhos",
+    "factsLabel": "Em resumo",
+    "selectPrompt": "Escolha um projeto",
+    "selectHint": "Selecione um abaixo para trazer a stack à frente e ver o que foi construído."
   },
   "about": {
     "skills": "Habilidades",
     "experience": "Experiência",
     "education": "Educação",
     "present": "Atual",
-    "aboutMe": "Sobre Mim"
+    "aboutMe": "Sobre Mim",
+    "profileLabel": "Perfil"
   },
   "projects": {
     "title": "Meus Projetos",
     "subtitle": "Uma seleção de coisas que construí — de projetos pessoais a sistemas em produção.",
     "all": "Todos",
-    "noResults": "Nenhum projeto corresponde ao filtro selecionado."
+    "noResults": "Nenhum projeto corresponde ao filtro selecionado.",
+    "count": "projetos",
+    "filterLabel": "Filtrar por stack",
+    "role": "Função",
+    "year": "Ano",
+    "stack": "Stack",
+    "notRecorded": "Não registrado"
   },
   "contact": {
     "title": "Entre em Contato",
@@ -34,14 +68,27 @@
     "namePlaceholder": "Seu nome",
     "emailPlaceholder": "voce@exemplo.com",
     "messagePlaceholder": "Conte-me sobre seu projeto...",
-    "send": "Enviar Mensagem",
-    "successTitle": "Mensagem enviada!",
-    "successText": "Obrigado pelo contato. Vou responder assim que possível.",
-    "sendAnother": "Enviar outra mensagem",
+    "send": "Abrir rascunho de e-mail",
     "infoTitle": "Outras formas de me encontrar",
-    "infoText": "Prefere uma abordagem mais direta? Me encontre no GitHub, LinkedIn ou envie um e-mail."
+    "infoText": "Prefere uma abordagem mais direta? Me encontre no GitHub, LinkedIn ou envie um e-mail.",
+    "errors": {
+      "name": "O nome precisa ter pelo menos 2 caracteres.",
+      "email": "Informe um e-mail válido.",
+      "message": "A mensagem precisa ter pelo menos 10 caracteres."
+    },
+    "draftTitle": "Seu rascunho está pronto",
+    "draftText": "Abra no aplicativo de e-mail para revisar e enviar. Nada foi enviado ainda.",
+    "openDraft": "Abrir aplicativo de e-mail",
+    "editMessage": "Editar mensagem",
+    "mailSubject": "Contato de {{name}}"
   },
   "footer": {
-    "rights": "Todos os direitos reservados."
+    "rights": "Todos os direitos reservados.",
+    "navigate": "Navegação"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "text": "Esse endereço não existe. O trabalho está por aqui.",
+    "home": "Voltar ao início"
   }
 }

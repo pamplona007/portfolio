@@ -1,27 +1,33 @@
 import { forwardRef } from 'react';
-import { Loader2 } from 'lucide-react';
-import styles from './styles.module.css';
+import { IconLoader2 } from '@tabler/icons-react';
+import styles from './styles.module.scss';
+
+type ButtonVariant = 'solid' | 'quiet';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'ghost' | 'secondary';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: ButtonVariant;
   loading?: boolean;
   children: React.ReactNode;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'primary', size = 'md', loading, disabled, children, className, ...props }, ref) => {
+  ({ variant = 'solid', loading, disabled, children, className, ...props }, ref) => {
+    const classes = [styles.button, styles[variant], className].filter(Boolean).join(' ');
+
     return (
       <button
         ref={ref}
-        className={`${styles.btn} ${styles[variant]} ${styles[size]} ${loading ? styles.loading : ''} ${className ?? ''}`}
+        type={props.type ?? 'button'}
+        className={classes}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
       >
-        {loading && <Loader2 size={16} className={styles.spinner} />}
-        <span className={loading ? styles.hiddenText : ''}>{children}</span>
+        {loading && <IconLoader2 size={16} stroke={1.75} className={styles.spinner} aria-hidden="true" />}
+        {children}
       </button>
     );
   }
 );
+
 Button.displayName = 'Button';

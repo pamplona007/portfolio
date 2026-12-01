@@ -5,25 +5,59 @@
     "projects": "Projects",
     "contact": "Contact"
   },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "loading": "Loading…",
+    "primaryNav": "Primary",
+    "switchLanguage": "Change language",
+    "languageChanged": "Language: English",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "skills": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "devops": "DevOps",
+    "tools": "Tools"
+  },
   "home": {
     "viewProjects": "View Projects",
     "getInTouch": "Get in Touch",
     "yearsExp": "Years Experience",
     "projectsDelivered": "Projects Delivered",
-    "yearsAtElse": "Years at Else"
+    "yearsAtElse": "Years at Else",
+    "workLabel": "Selected work",
+    "workTitle": "Work index",
+    "allProjects": "All projects",
+    "capabilitiesLabel": "Practice",
+    "capabilities": "Capabilities",
+    "contactLabel": "Contact",
+    "selected": "Selected project",
+    "switcherLabel": "Choose a project",
+    "viewWork": "View the work",
+    "factsLabel": "At a glance",
+    "selectPrompt": "Choose a project",
+    "selectHint": "Select one below to bring its stack forward and read what it was."
   },
   "about": {
     "skills": "Skills",
     "experience": "Experience",
     "education": "Education",
     "present": "Present",
-    "aboutMe": "About Me"
+    "aboutMe": "About Me",
+    "profileLabel": "Profile"
   },
   "projects": {
     "title": "My Projects",
     "subtitle": "A selection of things I've built — from side projects to production systems.",
     "all": "All",
-    "noResults": "No projects match the selected filter."
+    "noResults": "No projects match the selected filter.",
+    "count": "projects",
+    "filterLabel": "Filter by stack",
+    "role": "Role",
+    "year": "Year",
+    "stack": "Stack",
+    "notRecorded": "Not recorded"
   },
   "contact": {
     "title": "Get in Touch",
@@ -34,14 +68,27 @@
     "namePlaceholder": "Your name",
     "emailPlaceholder": "you@example.com",
     "messagePlaceholder": "Tell me about your project...",
-    "send": "Send Message",
-    "successTitle": "Message sent!",
-    "successText": "Thanks for reaching out. I'll get back to you as soon as possible.",
-    "sendAnother": "Send another message",
+    "send": "Open email draft",
     "infoTitle": "Other ways to reach me",
-    "infoText": "Prefer a more direct approach? Find me on GitHub, LinkedIn, or send an email."
+    "infoText": "Prefer a more direct approach? Find me on GitHub, LinkedIn, or send an email.",
+    "errors": {
+      "name": "Name must be at least 2 characters.",
+      "email": "Please enter a valid email.",
+      "message": "Message must be at least 10 characters."
+    },
+    "draftTitle": "Your draft is ready",
+    "draftText": "Open it in your email app to review and send. Nothing has been sent yet.",
+    "openDraft": "Open email app",
+    "editMessage": "Edit message",
+    "mailSubject": "Contact from {{name}}"
   },
   "footer": {
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "navigate": "Navigate"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "That address does not exist. The work is this way.",
+    "home": "Back home"
   }
 }

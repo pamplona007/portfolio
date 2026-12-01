@@ -8,3 +8,8 @@ prisma/.env
 .vercel
 seed-supabase.*
 
+
+.tmp
+.playwright
+test-results
+playwright-report

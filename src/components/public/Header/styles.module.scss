@@ -1,0 +1,150 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+
+.scrolled {
+  border-bottom-color: var(--rule-strong);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--container);
+  min-height: var(--header-height);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  padding-block: var(--space-3);
+  white-space: nowrap;
+  transition: color var(--duration-fast) ease;
+}
+
+.brand:hover {
+  color: var(--accent);
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.navLink {
+  position: relative;
+  padding-block: var(--space-2);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  transition: color var(--duration-fast) ease;
+}
+
+.navLink:hover {
+  color: var(--ink);
+}
+
+.active {
+  color: var(--ink);
+}
+
+.active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--rule);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  color: var(--ink-secondary);
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.lang:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.menuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.mobileNav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .nav {
+    display: none;
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+
+  .mobileNav {
+    display: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .mobileOpen {
+    display: block;
+  }
+
+  .mobileLink {
+    display: block;
+    padding: var(--space-4) var(--gutter);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    transition: color var(--duration-fast) ease;
+  }
+
+  .mobileLink:hover {
+    color: var(--accent);
+  }
+
+  .mobileActive {
+    color: var(--accent);
+  }
+}

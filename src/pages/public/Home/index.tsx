@@ -1,235 +1,199 @@
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Github, Linkedin, Mail, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/public/Button';
-import { Card } from '@/components/public/Card';
-import { SkillChip } from '@/components/public/SkillChip';
-import { TechLogo } from '@/components/public/TechLogo';
+import { IconArrowDown, IconArrowRight, IconArrowUpRight, IconMail } from '@tabler/icons-react';
+import { ProjectList } from '@/components/public/ProjectList';
+import { Reveal } from '@/components/public/Reveal';
+import { SkillGroups } from '@/components/public/SkillGroups';
+import { TechField } from '@/components/public/TechField';
 import { useProfile } from '@/hooks/useProfile';
 import { useProjects } from '@/hooks/useProjects';
 import { useAboutData } from '@/hooks/useAboutData';
-import { trackPageView } from '@/services/analytics';
 import { getLocalized } from '@/types';
-import styles from './styles.module.css';
+import styles from './styles.module.scss';
 
 const defaultProfile = {
   name: 'Lucas Pamplona',
   title: 'Senior Full-Stack Developer',
   tagline: 'Building scalable systems with clean architecture',
-  github: 'https://github.com/pamplona007',
-  linkedin: 'https://linkedin.com/in/lucaspamplona',
   email: 'pamplona.developer@gmail.com',
 };
 
 export default function Home() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { profile, loading } = useProfile();
+  const { profile } = useProfile();
   const { projects } = useProjects();
   const { skills } = useAboutData();
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
 
-  useEffect(() => {
-    trackPageView('/');
-  }, []);
-
-  const name = getLocalized(profile?.name, lang) ?? defaultProfile.name;
-  const title = getLocalized(profile?.title, lang) ?? defaultProfile.title;
-  const tagline = getLocalized(profile?.tagline, lang) ?? defaultProfile.tagline;
-  const github = profile?.socialGithub ?? defaultProfile.github;
-  const linkedin = profile?.socialLinkedin ?? defaultProfile.linkedin;
+  const name = getLocalized(profile?.name, lang) || defaultProfile.name;
+  const title = getLocalized(profile?.title, lang) || defaultProfile.title;
+  const tagline = getLocalized(profile?.tagline, lang) || defaultProfile.tagline;
   const email = profile?.socialEmail ?? defaultProfile.email;
 
-  // Split name into two lines for dramatic effect
-  const nameParts = name.split(' ');
-  const nameLine1 = nameParts.slice(0, Math.ceil(nameParts.length / 2)).join(' ');
-  const nameLine2 = nameParts.slice(Math.ceil(nameParts.length / 2)).join(' ');
+  const activeProject = projects.find((project) => project.slug === activeSlug);
+  const activeStack = activeProject?.techStack ?? [];
 
   const stats = [
-    { number: `${profile?.yearsExperience ?? 0}+`, label: t('home.yearsExp') },
-    { number: `${profile?.projectsDelivered ?? 0}+`, label: t('home.projectsDelivered') },
-    { number: `${profile?.yearsAtCompany ?? 0}+`, label: t('home.yearsAtElse') },
+    { number: profile?.yearsExperience ?? 0, label: t('home.yearsExp') },
+    { number: profile?.projectsDelivered ?? 0, label: t('home.projectsDelivered') },
+    { number: profile?.yearsAtCompany ?? 0, label: t('home.yearsAtElse') },
   ];
 
-  // Featured projects - show first 3
-  const featuredProjects = projects.slice(0, 3);
-
-  // Top skills - all of them for the cloud
-  const topSkills = skills;
-
   return (
-    <div className={styles.page}>
-      {/* Hero */}
-      <section className={styles.hero}>
-        <div className={styles.container}>
-          <div className={styles.heroInner}>
-            <div className={styles.heroContent}>
-              {/* Eyebrow */}
-              <div className={styles.eyebrow}>
-                <span className={styles.eyebrowDot} />
-                {loading ? '\u00A0' : title}
+    <div>
+      <section className={styles.hero} aria-labelledby="hero-name">
+        <div className={`container ${styles.heroInner}`}>
+          <div className={styles.heroHead}>
+            <p className={styles.eyebrow}>{title}</p>
+            <h1 id="hero-name" className={styles.name}>
+              {name}
+            </h1>
+          </div>
+
+          <div className={styles.stage}>
+            <TechField skills={skills} activeStack={activeStack} lang={lang} />
+
+            {activeProject ? (
+              <div className={styles.selection}>
+                <p className={styles.selectionLabel}>{t('home.selected')}</p>
+                <h2 id="hero-selection-title" className={styles.selectionTitle}>
+                  {getLocalized(activeProject.title, lang)}
+                </h2>
+                <p className={styles.selectionText}>
+                  {getLocalized(activeProject.description, lang)}
+                </p>
+                <p className={styles.selectionMeta}>
+                  <span>{getLocalized(activeProject.role, lang)}</span>
+                  <span>{getLocalized(activeProject.year, lang)}</span>
+                </p>
               </div>
-
-              {/* Name — large typographic impact */}
-              <h1 className={styles.name}>
-                <span>{nameLine1}</span>
-                {nameLine2 && <span className={styles.nameLine2}>{nameLine2}</span>}
-              </h1>
-
-              {/* Role title */}
-              <p className={styles.title}>{title}</p>
-
-              {/* Tagline */}
-              <p className={styles.tagline}>{tagline}</p>
-
-              {/* CTAs */}
-              <div className={styles.ctas}>
-                <Link to="/projects">
-                  <Button variant="primary" size="lg">
-                    {t('home.viewProjects')} <ArrowRight size={18} />
-                  </Button>
-                </Link>
-                <Link to="/contact">
-                  <Button variant="ghost" size="lg">
-                    {t('home.getInTouch')}
-                  </Button>
-                </Link>
-              </div>
-
-              {/* Social links */}
-              <div className={styles.social}>
-                <a href={github} target="_blank" rel="noopener noreferrer" className={styles.socialLink} aria-label="GitHub">
-                  <Github size={20} />
-                </a>
-                <a href={linkedin} target="_blank" rel="noopener noreferrer" className={styles.socialLink} aria-label="LinkedIn">
-                  <Linkedin size={20} />
-                </a>
-                <a href={`mailto:${email}`} className={styles.socialLink} aria-label="Email">
-                  <Mail size={20} />
-                </a>
-              </div>
-
-              {/* Scroll indicator */}
-              <div className={styles.scrollIndicator}>
-                <span className={styles.scrollText}>scroll</span>
-                <div className={styles.scrollLine} />
-              </div>
-            </div>
-
-            {topSkills.length > 0 && (
-              <div className={styles.skillsCloud} aria-hidden="true">
-                {[...topSkills, ...topSkills].map((skill, i) => (
-                  <div
-                    key={`${skill.id}-${i}`}
-                    className={styles.cloudChip}
-                    style={{ animationDelay: `${(i % topSkills.length) * 0.4}s` }}
-                  >
-                    <SkillChip name={getLocalized(skill.name, lang)} category={skill.category} />
-                  </div>
-                ))}
+            ) : (
+              <div className={styles.selection}>
+                <p className={styles.selectionLabel}>{t('home.selected')}</p>
+                <h2 id="hero-selection-title" className={styles.selectionTitle}>{t('home.selectPrompt')}</h2>
+                <p className={styles.selectionText}>{t('home.selectHint')}</p>
               </div>
             )}
           </div>
+
+          <div className={styles.heroFoot}>
+            <div className={styles.heroFootMain}>
+              <p className={styles.tagline}>{tagline}</p>
+              <div className={styles.switcher} role="group" aria-label={t('home.switcherLabel')}>
+                {projects.map((project) => (
+                  <button
+                    key={project.slug}
+                    type="button"
+                    className={styles.switcherButton}
+                    onClick={() => setActiveSlug(project.slug)}
+                    onMouseEnter={() => setActiveSlug(project.slug)}
+                    onFocus={() => setActiveSlug(project.slug)}
+                    aria-pressed={project.slug === activeProject?.slug}
+                  >
+                    {getLocalized(project.title, lang)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <a href="#work" className={styles.action}>
+              {t('home.viewWork')}
+              <IconArrowDown size={18} stroke={1.5} aria-hidden="true" />
+            </a>
+          </div>
+
+          <p className="sr-only" role="status" aria-live="polite">
+            {activeProject
+              ? `${getLocalized(activeProject.title, lang)} — ${activeStack.join(', ')}`
+              : ''}
+          </p>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className={styles.statsSection}>
-        <div className={styles.container}>
-          <div className={styles.statsGrid}>
+      <section id="work" className={styles.work} aria-labelledby="work-title">
+        <div className="container">
+          <Reveal>
+            <div className={styles.sectionHead}>
+              <p className={styles.label}>{t('home.workLabel')}</p>
+              <h2 id="work-title" className={styles.sectionTitle}>
+                {t('home.workTitle')}
+              </h2>
+              <p className={styles.count}>
+                {String(projects.length).padStart(2, '0')} {t('projects.count')}
+              </p>
+            </div>
+            <ProjectList
+              projects={projects}
+              activeSlug={activeProject?.slug}
+              onSelect={setActiveSlug}
+            />
+          </Reveal>
+          <div className={styles.workFoot}>
+            <Link to="/projects" className={styles.textLink}>
+              {t('home.allProjects')}
+              <IconArrowRight size={16} stroke={1.75} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.facts} aria-label={t('home.factsLabel')}>
+        <div className="container">
+          <dl className={styles.stats}>
             {stats.map((stat) => (
-              <div key={stat.label} className={styles.statItem}>
-                <span className={styles.statNumber}>{stat.number}</span>
-                <span className={styles.statLabel}>{stat.label}</span>
+              <div key={stat.label} className={styles.stat}>
+                <dt className={styles.statLabel}>{stat.label}</dt>
+                <dd className={styles.statNumber}>{stat.number}+</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* Featured Projects */}
-      {featuredProjects.length > 0 && (
-        <section className={styles.featuredSection}>
-          <div className={styles.container}>
-            <div className={styles.featuredHeader}>
-              <div>
-                <span className={styles.featuredLabel}>Portfolio</span>
-                <h2 className={styles.featuredTitle}>Featured Work</h2>
-              </div>
-              <Link to="/projects">
-                <Button variant="ghost" size="sm">
-                  View all <ArrowRight size={14} />
-                </Button>
-              </Link>
-            </div>
-
-            <div className={styles.featuredGrid}>
-              {featuredProjects.map((project) => (
-                <Card key={project.id} className={styles.featuredCard}>
-                  <div className={styles.featuredCardInner}>
-                    <div className={styles.featuredCardTop}>
-                      <h3 className={styles.featuredCardTitle}>
-                        {getLocalized(project.title, lang)}
-                      </h3>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        {project.repoUrl && (
-                          <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-text-secondary)', display: 'flex', transition: 'color 0.2s' }}>
-                            <Github size={15} />
-                          </a>
-                        )}
-                        {project.liveUrl && (
-                          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-text-secondary)', display: 'flex', transition: 'color 0.2s' }}>
-                            <ExternalLink size={15} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                    <p className={styles.featuredCardDesc}>
-                      {getLocalized(project.description, lang)}
-                    </p>
-                    {project.techStack && project.techStack.length > 0 && (
-                      <div className={styles.featuredCardTech}>
-                        {project.techStack.slice(0, 3).map((tag) => (
-                          <span key={tag} style={{
-                            fontSize: '0.75rem',
-                            fontFamily: 'var(--font-mono)',
-                            color: 'var(--color-text-muted)',
-                            background: 'var(--color-glass-bg)',
-                            border: '1px solid var(--color-border)',
-                            borderRadius: '4px',
-                            padding: '2px 8px',
-                          }}>
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <Link to="/projects" className={styles.featuredCardCta}>
-                      Learn more <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Tech Marquee */}
       {skills.length > 0 && (
-        <section className={styles.marqueeSection}>
-          <div className={styles.marqueeOuter}>
-            <div className={styles.marqueeInner}>
-              {[...skills, ...skills].map((skill, i) => (
-                <div key={`${skill.id}-${i}`} className={styles.marqueeItem}>
-                  <TechLogo name={skill.name.en} category={skill.category} />
-                  <span className={styles.marqueeName}>{skill.name.en}</span>
-                </div>
-              ))}
-            </div>
+        <section className={styles.capabilities} aria-labelledby="capabilities-title">
+          <div className="container">
+            <Reveal>
+              <div className={styles.sectionHead}>
+                <p className={styles.label}>{t('home.capabilitiesLabel')}</p>
+                <h2 id="capabilities-title" className={styles.sectionTitle}>
+                  {t('home.capabilities')}
+                </h2>
+              </div>
+              <div className={styles.skillGrid}>
+                <SkillGroups skills={skills} />
+              </div>
+            </Reveal>
           </div>
         </section>
       )}
+
+      <section className={styles.cta} aria-labelledby="cta-title">
+        <div className="container">
+          <Reveal>
+            <div className={styles.ctaInner}>
+              <div>
+                <p className={styles.label}>{t('home.contactLabel')}</p>
+                <h2 id="cta-title" className={styles.ctaTitle}>
+                  {t('contact.title')}
+                </h2>
+                <p className={styles.ctaText}>{t('contact.subtitle')}</p>
+              </div>
+              <div className={styles.ctaActions}>
+                <Link to="/contact" className={styles.action}>
+                  {t('home.getInTouch')}
+                  <IconArrowUpRight size={18} stroke={1.5} aria-hidden="true" />
+                </Link>
+                <a href={`mailto:${email}`} className={styles.ctaEmail}>
+                  <IconMail size={18} stroke={1.5} aria-hidden="true" />
+                  {email}
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
     </div>
   );
 }

@@ -66,6 +66,8 @@ export interface Project {
   title: LocalizedString;
   slug: string;
   description: LocalizedString;
+  role: LocalizedString | null;
+  year: LocalizedString | null;
   techStack: string[];
   coverImageUrl: string | null;
   liveUrl: string | null;

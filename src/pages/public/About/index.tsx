@@ -1,132 +1,131 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { Briefcase, GraduationCap, Code } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SkillChip } from '@/components/public/SkillChip';
+import { Reveal } from '@/components/public/Reveal';
+import { SkillGroups } from '@/components/public/SkillGroups';
 import { useAboutData } from '@/hooks/useAboutData';
-import { trackPageView } from '@/services/analytics';
 import { getLocalized } from '@/types';
-import styles from './styles.module.css';
+import styles from './styles.module.scss';
 
-function useScrollReveal() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const setRef = useCallback((el: HTMLDivElement | null) => {
-    if (el && !ref.current) {
-      ref.current = el;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) { el.classList.add('visible'); obs.disconnect(); } },
-        { threshold: 0.1 }
-      );
-      obs.observe(el);
-    }
-  }, []);
-  return setRef;
+const SECTION_INDEX = {
+  profile: '01',
+  experience: '02',
+  education: '03',
+  skills: '04',
+};
+
+function formatPeriod(startDate: string, endDate: string | null, current: boolean, presentLabel: string) {
+  const start = startDate.slice(0, 4);
+  if (current) return `${start} — ${presentLabel}`;
+  if (!endDate) return start;
+  return `${start} — ${endDate.slice(0, 4)}`;
 }
 
 export default function About() {
   const { i18n, t } = useTranslation();
   const lang = i18n.language;
   const { profile, experiences, education, skills } = useAboutData();
-  const headerRef = useScrollReveal();
-  const skillsRef = useScrollReveal();
-  const expRef = useScrollReveal();
-  const eduRef = useScrollReveal();
 
-  useEffect(() => {
-    trackPageView('/about');
-  }, []);
-
-  const bio = getLocalized(profile?.bio, lang) ?? 'Senior Full-Stack Developer with 8+ years of experience building web applications and REST APIs.';
-
-  const formatPeriod = (startDate: string, endDate: string | null, current: boolean, lang: string) => {
-    const start = new Date(startDate).getFullYear();
-    const presentLabel = lang === 'pt' ? 'Atual' : 'Present';
-    const end = current ? presentLabel : endDate ? new Date(endDate).getFullYear() : '';
-    return `${start} — ${end}`;
-  };
+  const bio = getLocalized(profile?.bio, lang);
+  const paragraphs = bio.split(/\n\s*\n/).filter((paragraph) => paragraph.trim().length > 0);
 
   return (
     <div className={styles.page}>
-      <div className={styles.container}>
-        {/* Header */}
-        <div ref={headerRef} className={`${styles.header} reveal`}>
-          <h1 className={styles.heading}>
-            <span className="gradient-text">{t('about.aboutMe')}</span>
-          </h1>
-          <div className={styles.bioGrid}>
-            <p className={styles.bio}>{bio}</p>
-          </div>
+      <header className={styles.pageHeader}>
+        <div className="container">
+          <p className={styles.headerLabel}>{t('nav.about')}</p>
+          <h1 className={styles.pageTitle}>{t('about.aboutMe')}</h1>
         </div>
+      </header>
 
-        {/* Skills */}
-        {skills.length > 0 && (
-          <section ref={skillsRef} className={`${styles.section} reveal`}>
-            <h2 className={styles.sectionTitle}>
-              <Code size={18} />
-              {t('about.skills')}
-            </h2>
-            <div className={styles.skillsGrid}>
-              {skills.map((skill) => (
-                <SkillChip key={skill.id} name={getLocalized(skill.name, lang)} category={skill.category} />
-              ))}
-            </div>
-          </section>
+      <div className="container">
+        {paragraphs.length > 0 && (
+          <Reveal>
+            <section className={styles.section} aria-labelledby="about-profile">
+              <div className={styles.sectionHead}>
+                <p className={styles.index}>{SECTION_INDEX.profile}</p>
+                <h2 id="about-profile" className={styles.sectionTitle}>
+                  {t('about.profileLabel')}
+                </h2>
+              </div>
+              <div className={styles.prose}>
+                {paragraphs.map((paragraph, position) => (
+                  <p key={position} className={position === 0 ? styles.lead : undefined}>
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </section>
+          </Reveal>
         )}
 
-        {/* Experience */}
         {experiences.length > 0 && (
-          <section ref={expRef} className={`${styles.section} reveal`}>
-            <h2 className={styles.sectionTitle}>
-              <Briefcase size={18} />
-              {t('about.experience')}
-            </h2>
-            <div className={styles.timeline}>
-              {experiences.map((exp) => (
-                <div key={exp.id} className={styles.timelineItem}>
-                  <div className={styles.timelineDot} />
-                  <div className={styles.timelineCard}>
-                    <div className={styles.timelineHeader}>
-                      <div>
-                        <h3 className={styles.role}>{getLocalized(exp.role, lang)}</h3>
-                        <p className={styles.company}>{getLocalized(exp.company, lang)}</p>
-                      </div>
-                      <span className={styles.period}>
-                        {formatPeriod(exp.startDate, exp.endDate, exp.current, lang)}
-                      </span>
+          <Reveal>
+            <section className={styles.section} aria-labelledby="about-experience">
+              <div className={styles.sectionHead}>
+                <p className={styles.index}>{SECTION_INDEX.experience}</p>
+                <h2 id="about-experience" className={styles.sectionTitle}>
+                  {t('about.experience')}
+                </h2>
+              </div>
+              <ol className={styles.entries}>
+                {experiences.map((experience) => (
+                  <li key={experience.id ?? experience.company.en} className={styles.entry}>
+                    <p className={styles.period}>
+                      {formatPeriod(experience.startDate, experience.endDate, experience.current, t('about.present'))}
+                    </p>
+                    <div>
+                      <h3 className={styles.entryTitle}>{getLocalized(experience.role, lang)}</h3>
+                      <p className={styles.entryOrg}>{getLocalized(experience.company, lang)}</p>
+                      {experience.description && (
+                        <p className={styles.entryText}>{getLocalized(experience.description, lang)}</p>
+                      )}
                     </div>
-                    {exp.description && <p className={styles.description}>{getLocalized(exp.description, lang)}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </Reveal>
         )}
 
-        {/* Education */}
         {education.length > 0 && (
-          <section ref={eduRef} className={`${styles.section} reveal`}>
-            <h2 className={styles.sectionTitle}>
-              <GraduationCap size={18} />
-              {t('about.education')}
-            </h2>
-            <div className={styles.timeline}>
-              {education.map((edu) => (
-                <div key={edu.id} className={styles.timelineItem}>
-                  <div className={styles.timelineDot} />
-                  <div className={styles.timelineCard}>
-                    <div className={styles.timelineHeader}>
-                      <div>
-                        <h3 className={styles.role}>{getLocalized(edu.degree, lang)}</h3>
-                        <p className={styles.company}>{getLocalized(edu.school, lang)}</p>
-                      </div>
-                      <span className={styles.period}>
-                        {formatPeriod(edu.startDate, edu.endDate, false, lang)}
-                      </span>
+          <Reveal>
+            <section className={styles.section} aria-labelledby="about-education">
+              <div className={styles.sectionHead}>
+                <p className={styles.index}>{SECTION_INDEX.education}</p>
+                <h2 id="about-education" className={styles.sectionTitle}>
+                  {t('about.education')}
+                </h2>
+              </div>
+              <ol className={styles.entries}>
+                {education.map((item) => (
+                  <li key={`${item.school.en}-${item.degree.en}`} className={styles.entry}>
+                    <p className={styles.period}>
+                      {formatPeriod(item.startDate, item.endDate, false, t('about.present'))}
+                    </p>
+                    <div>
+                      <h3 className={styles.entryTitle}>{getLocalized(item.degree, lang)}</h3>
+                      <p className={styles.entryOrg}>
+                        {getLocalized(item.field, lang)} · {getLocalized(item.school, lang)}
+                      </p>
                     </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </Reveal>
+        )}
+
+        {skills.length > 0 && (
+          <Reveal>
+            <section className={styles.section} aria-labelledby="about-skills">
+              <div className={styles.sectionHead}>
+                <p className={styles.index}>{SECTION_INDEX.skills}</p>
+                <h2 id="about-skills" className={styles.sectionTitle}>
+                  {t('about.skills')}
+                </h2>
+              </div>
+              <SkillGroups skills={skills} />
+            </section>
+          </Reveal>
         )}
       </div>
     </div>
