@@ -17,7 +17,7 @@ export function SkillChip({ name, category }: SkillChipProps) {
   const Icon = icons[category];
   return (
     <span className={`${styles.chip} ${styles[category]}`}>
-      <Icon size={13} />
+      <Icon size={13} aria-hidden="true" />
       {name}
     </span>
   );

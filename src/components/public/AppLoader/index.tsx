@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Profile, Project, Skill, Experience, Education } from '@/types';
 import profileData from '@/data/profile.json';
 import projectsData from '@/data/projects.json';
@@ -16,16 +17,16 @@ export interface PreloadedData {
   isLoaded: boolean;
 }
 
-interface AppDataContextValue extends PreloadedData {}
-
-const AppDataContext = createContext<AppDataContextValue>({
+const emptyData: PreloadedData = {
   profile: null,
   projects: [],
   skills: [],
   experiences: [],
   education: [],
   isLoaded: false,
-});
+};
+
+const AppDataContext = createContext<PreloadedData>(emptyData);
 
 export function useAppData() {
   return useContext(AppDataContext);
@@ -53,14 +54,15 @@ export function AppLoader({ children }: AppLoaderProps) {
 
   useEffect(() => {
     let cancelled = false;
+    let exitTimer: number | undefined;
 
     async function preload() {
       const loadedProjects = projectsData as unknown as Project[];
 
-      const imageUrls = loadedProjects.flatMap((p): string[] => {
+      const imageUrls = loadedProjects.flatMap((project): string[] => {
         const urls: string[] = [];
-        if (p.coverImageUrl) urls.push(p.coverImageUrl);
-        if (p.screenshots[0]) urls.push(p.screenshots[0]);
+        if (project.coverImageUrl) urls.push(project.coverImageUrl);
+        if (project.screenshots[0]) urls.push(project.screenshots[0]);
         return urls;
       });
 
@@ -77,36 +79,29 @@ export function AppLoader({ children }: AppLoaderProps) {
         isLoaded: true,
       });
 
+      setPageVisible(true);
       setPhase('exiting');
 
-      setTimeout(() => {
-        setPageVisible(true);
+      exitTimer = window.setTimeout(() => {
         setPhase('done');
-      }, 300);
+      }, 450);
     }
 
     preload();
 
     return () => {
       cancelled = true;
+      if (exitTimer) window.clearTimeout(exitTimer);
     };
   }, []);
 
   return (
-    <AppDataContext.Provider value={data ?? {
-      profile: null,
-      projects: [],
-      skills: [],
-      experiences: [],
-      education: [],
-      isLoaded: false,
-    }}>
-      <div
-        className={`${styles.loaderWrapper} ${phase === 'done' ? styles.loaderHidden : ''} ${phase === 'exiting' ? styles.loaderExiting : ''}`}
-        aria-hidden={phase === 'done'}
-      >
-        <LoaderScreen />
-      </div>
+    <AppDataContext.Provider value={data ?? emptyData}>
+      {phase !== 'done' && (
+        <div className={`${styles.loaderWrapper} ${phase === 'exiting' ? styles.loaderExiting : ''}`} aria-hidden={phase === 'exiting'}>
+          <LoaderScreen />
+        </div>
+      )}
 
       <div className={`${styles.pageWrapper} ${pageVisible ? styles.pageVisible : ''}`}>
         {children}
@@ -116,18 +111,20 @@ export function AppLoader({ children }: AppLoaderProps) {
 }
 
 function LoaderScreen() {
+  const { t } = useTranslation();
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setTick(t => t + 1), 120);
-    return () => clearInterval(id);
+    const id = window.setInterval(() => setTick((value) => value + 1), 120);
+    return () => window.clearInterval(id);
   }, []);
 
-  const dotCount = 3;
   const activeDots = Math.floor((tick % 20) / 7);
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} role="status">
+      <span className="sr-only">{t('a11y.loading')}</span>
+
       <div className={styles.orbContainer} aria-hidden="true">
         <div className={`${styles.orb} ${styles.orb1}`} />
         <div className={`${styles.orb} ${styles.orb2}`} />
@@ -137,26 +134,26 @@ function LoaderScreen() {
       <div className={styles.grain} aria-hidden="true" />
 
       <div className={styles.content}>
-        <div className={styles.mark}>
+        <div className={styles.mark} aria-hidden="true">
           <span className={styles.markChar} style={{ animationDelay: '0ms' }}>L</span>
           <span className={styles.markChar} style={{ animationDelay: '120ms' }}>P</span>
         </div>
 
-        <p className={styles.name}>Lucas Pamplona</p>
+        <p className={styles.name} aria-hidden="true">Lucas Pamplona</p>
 
-        <div className={styles.progressTrack}>
+        <div className={styles.progressTrack} aria-hidden="true">
           <div className={styles.progressBar} />
         </div>
 
-        <p className={styles.progressText}>
-          {Array.from({ length: dotCount }).map((_, i) => (
+        <p className={styles.progressText} aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, index) => (
             <span
-              key={i}
+              key={index}
               className={styles.dot}
-              style={{ opacity: i <= activeDots ? 1 : 0.25 }}
+              style={{ opacity: index <= activeDots ? 1 : 0.25 }}
             />
           ))}
-          <span className={styles.loadingLabel}>Loading</span>
+          <span className={styles.loadingLabel}>{t('a11y.loading')}</span>
         </p>
       </div>
 
