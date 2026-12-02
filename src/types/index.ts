@@ -1,10 +1,15 @@
-// Localized string: { en: "...", pt: "..." }
+export type Language = 'en' | 'pt';
+
+export function normalizeLanguage(value: string): Language {
+  return value.toLowerCase().startsWith('pt') ? 'pt' : 'en';
+}
+
 export type LocalizedString = Record<string, string>;
 
-// Fallback helper
 export function getLocalized(value: string | LocalizedString | null | undefined, lang: string): string {
   if (typeof value === 'object' && value !== null) {
-    return value[lang] ?? value.en ?? '';
+    const language = normalizeLanguage(lang);
+    return value[language] ?? value.en ?? '';
   }
   return typeof value === 'string' ? value : '';
 }
@@ -16,6 +21,7 @@ export interface Profile {
   title: LocalizedString;
   tagline: LocalizedString | null;
   bio: LocalizedString | null;
+  location: LocalizedString | null;
   socialGithub: string | null;
   socialLinkedin: string | null;
   socialEmail: string | null;

@@ -10,6 +10,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--color-outline) transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -20,8 +21,10 @@ body {
   line-height: 1.65;
   color: var(--color-text-primary);
   background-color: var(--color-bg);
+  caret-color: var(--color-primary);
   min-height: 100vh;
-  overflow-x: hidden;
+  min-height: 100dvh;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -30,6 +33,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
   font-weight: 600;
   color: var(--color-text-primary);
+  text-wrap: balance;
 }
 
 h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
@@ -40,6 +44,7 @@ h4 { font-size: 1.125rem; }
 p {
   color: var(--color-text-secondary);
   line-height: 1.7;
+  text-wrap: pretty;
 }
 
 a {
@@ -65,7 +70,20 @@ ul, ol {
   list-style: none;
 }
 
-/* ─── Keyframes ─── */
+main:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -85,7 +103,7 @@ ul, ol {
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(10px);
+    transform: scale(0.97) translateY(10px);
   }
   to {
     opacity: 1;
@@ -93,47 +111,6 @@ ul, ol {
   }
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes floatY {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes floatOrb {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(6px, -12px) scale(1.02); }
-  50% { transform: translate(-3px, -6px) scale(0.98); }
-  75% { transform: translate(-8px, 3px) scale(1.01); }
-}
-
-@keyframes pulseGlow {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.9; }
-}
-
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-@keyframes gentleFloat {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-6px) rotate(0.5deg); }
-  66% { transform: translateY(-3px) rotate(-0.5deg); }
-}
-
-/* ─── Utility Classes ─── */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -146,38 +123,27 @@ ul, ol {
   border-width: 0;
 }
 
-.gradient-text {
-  background: var(--color-primary-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.glass-card {
-  background: var(--color-glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-glass-border);
-  border-radius: var(--radius-lg);
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp var(--transition-slow) both;
-}
-
-.animate-fade-in {
-  animation: fadeIn var(--transition-base) both;
-}
-
-/* Scroll-triggered animation base — starts hidden */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(20px);
+  transition:
+    opacity 560ms var(--ease-out),
+    transform 560ms var(--ease-out);
 }
 
-.reveal.visible {
+.reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
